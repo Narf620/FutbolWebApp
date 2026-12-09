@@ -98,7 +98,7 @@ End_Procedure
             End_Procedure
 
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
-                Move True to NavigateData.bReadOnly
+                Move False to NavigateData.bReadOnly
             End_Procedure
 
         End_Object 

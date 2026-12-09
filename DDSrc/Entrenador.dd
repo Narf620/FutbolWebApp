@@ -3,6 +3,10 @@
 Open entrenador
 Open equipo
 
+    Object oNacionalidadEntrenadorVT is a CodeValidationTable
+    Set Type_Value to "NACION"
+    End_Object
+
 Class cDDEntrenador is a DataDictionary
     
     
@@ -19,11 +23,12 @@ Class cDDEntrenador is a DataDictionary
         Set Field_Option Field entrenador.Apellido DD_DISPLAYONLY to True
         Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionalidadEntrenadorVT
 
         Set Add_Server_File to equipo.File_Number
         Set Field_Option Field entrenador.EquipoID DD_NOPUT to False
         Set ParentNullAllowed equipo.File_Number to True
-        Set Field_Option Field equipo.ID DD_AutoFind to True
+        Set Foreign_Field_Option Field equipo.ID DD_AutoFind to True
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
