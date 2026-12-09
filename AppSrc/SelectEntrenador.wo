@@ -73,10 +73,10 @@ End_Procedure
             Set piWidth to 500
         End_Object 
 
-        Object oequipoID is a cWebColumn
-            Entry_Item equipo.ID
-            Set psCaption to "entrenador.EquipoID"
-            Set piWidth to 100
+        Object oequipoNombre is a cWebColumn
+    Entry_Item equipo.Nombre
+    Set psCaption to "Equipo"
+    Set piWidth to 300
         End_Object 
 
         Object oDetailButton is a cWebColumnButton
