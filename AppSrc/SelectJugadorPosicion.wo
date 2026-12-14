@@ -21,8 +21,13 @@ Object oSelectJugadorPosicion is a cWebView
 
     Object ojugadorposicion_DD is a cDDJugadorPosicion
     Set DDO_Server to ojugador_DD
+    Set DDO_Server to oposicion_DD
+    Set Constrain_File to jugador.File_Number
     
-        End_Object
+    End_Object
+    
+    Set Main_DD to oposicion_DD
+    Set Server to oposicion_DD
 
     Set peWebViewStyle to wvsDrillDown
     Set peViewType to vtSelect
@@ -44,11 +49,12 @@ Object oSelectJugadorPosicion is a cWebView
 
         // place web column controls controls here.
 
-        Object oColumn is a cWebColumn
-            Set psCaption to "Column1"
-            Set psCSSClass to "RowCaption"
-            Set peAlign to alignLeft
-        End_Object 
+      Object oColumn is a cWebColumn
+    Entry_Item posicion.Nombre
+    Set psCaption to "Posición"
+    Set psCSSClass to "RowCaption"
+    Set peAlign to alignLeft
+End_Object
         
         // sample of a right-aligned info column button
         Object oDetailButton is a cWebColumnButton
@@ -74,10 +80,11 @@ Object oSelectJugadorPosicion is a cWebView
         End_Object 
         
         Object oColumn2 is a cWebColumn
-            Set psCaption to "Column2"
-            Set pbNewLine to True
-            Set psCSSClass to "RowDetail"
-        End_Object
+    Entry_Item posicion.ID
+    Set psCaption to "ID"
+    Set pbNewLine to True
+    Set psCSSClass to "RowDetail"
+End_Object
 
         // What to do when the row is selected.
         //
@@ -123,6 +130,17 @@ Object oSelectJugadorPosicion is a cWebView
         End_Procedure
 
     End_Object    
+    
+    Object oAnadirPosicion is a cWebButton
+    Set psCaption to "Añadir posición"
+    Set piColumnSpan to 12
+    End_Object
+    
+    Object oEliminarPosicion is a cWebButton
+    Set psCaption to "Eliminar posición"
+    Set piColumnSpan to 12
+    End_Object
+    
     
 
     // add action menu items here
@@ -196,6 +214,13 @@ Object oSelectJugadorPosicion is a cWebView
     // Add code to customize your Select View based on how it was invoked.
     // Use NavigateData to determine the context this view will be used in.
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        
+        String sJugadorID
+
+            Get NamedValueGet NavigateData.NamedValues "JugadorID" to sJugadorID
+            
+            Set Field_Current_Value of ojugador_DD Field jugador.ID to (Integer(sJugadorID))
+            Send Find of ojugador_DD EQ (Integer(sJugadorID))
 
         // if this view is being used in multiple contexts, you may need a block of code
         // like this to handle customizations. This would include hiding rows and buttons

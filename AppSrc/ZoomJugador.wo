@@ -117,6 +117,17 @@ End_Object
             Procedure OnClick
                 Send NavigateForwardCustom of oSelectJugadorPosicion Self
             End_Procedure
+            
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+    Integer iJugadorID
+    String sJugadorID
+
+    Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
+    Move (String(iJugadorID)) to sJugadorID
+
+    Get NamedValueAdd NavigateData.NamedValues "JugadorID" sJugadorID to NavigateData.NamedValues
+End_Procedure
+            
         End_Object
         
     End_Object 
