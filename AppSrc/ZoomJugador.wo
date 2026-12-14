@@ -106,6 +106,17 @@ End_Object
             Procedure OnClick
                 Send NavigateForwardCustom of oSelectPosicion Self
             End_Procedure
+                End_Object
+                
+                        Object oEditarPosiciones is a cWebButton
+            Set psCaption to "Editar Posiciones"
+            Set piColumnSpan to 12
+
+            WebRegisterPath ntNavigateForwardCustom oSelectJugadorPosicion
+
+            Procedure OnClick
+                Send NavigateForwardCustom of oSelectJugadorPosicion Self
+            End_Procedure
         End_Object
         
     End_Object 

@@ -157,11 +157,13 @@ End_Object
     Use ZoomEquipo.wo
     Use SelectJugador.wo
     Use ZoomJugador.wo
+    Use SelectJugadorPosicion.wo
     Use SelectPosicion.wo
     Use ZoomPosicion.wo
     Use SelectLiga.wo
     Use ZoomLiga.wo
     Use cWebViewStack.pkg
+    
     
 End_Object
 
