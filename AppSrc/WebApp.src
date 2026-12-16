@@ -1,6 +1,7 @@
 ﻿Use AllWebUIServerClasses.pkg
 Use cConnection.pkg
 Use cWebMenuItemLoadView.pkg
+Use cSQLExecutor.pkg
 
 Object oApplication is a cApplication
     Object oConnection is a cConnection
@@ -10,8 +11,15 @@ End_Object
 
 Object oWebApp is a cWebApp
     Set psTheme to "Df_Material"
+    Set peApplicationStyle to wvsDrillDown
+    Set peAlignView to alignCenter
     Set peApplicationStateMode to asmHistoryAndUrls
     Set psEncryptPassword to "2Zp*)9Yw~Z$1OO.#cN`]Y_y_?~Wdb}(u@D<xToY:"
+    
+    Object oSQLExecutor is a cSQLExecutor
+    Move Self to ghoSQLExecutor
+    Set psConnectionId to "FOOTBALL"
+End_Object
     
     Object oViewStack is a cWebViewStack
 End_Object

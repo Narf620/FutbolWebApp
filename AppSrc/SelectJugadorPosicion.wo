@@ -10,11 +10,25 @@ Use cWebColumnButton.pkg
 Use Jugador.dd
 Use JugadorPosicion.dd
 Use Posicion.dd
+Use Equipo.dd
+Use Liga.dd
+Use cWebGroup.pkg
+Use cSQLExecutor.pkg
 
 Object oSelectJugadorPosicion is a cWebView
+    
+    Property Integer piJugadorID 0
 
-    Object ojugador_DD is a cDDJugador
-        End_Object
+   Object oliga_DD is a cDDLiga
+End_Object
+
+Object oequipo_DD is a cDDEquipo
+    Set DDO_Server to oliga_DD
+End_Object
+
+Object ojugador_DD is a cDDJugador
+    Set DDO_Server to oequipo_DD
+End_Object
 
     Object oposicion_DD is a cDDPosicion
         End_Object
@@ -23,10 +37,14 @@ Object oSelectJugadorPosicion is a cWebView
     Set DDO_Server to ojugador_DD
     Set DDO_Server to oposicion_DD
     Set Constrain_File to jugador.File_Number
+    Set Validate_Foreign_File_State to False
     
     End_Object
     
-    Set Main_DD to oposicion_DD
+    Object oJugadorPosicionSave_DD is a cDDJugadorPosicion
+End_Object
+    
+    Set Main_DD to ojugadorposicion_DD
     Set Server to oposicion_DD
 
     Set peWebViewStyle to wvsDrillDown
@@ -36,12 +54,16 @@ Object oSelectJugadorPosicion is a cWebView
 
     Set piMaxWidth to 1024
     Set piColumnCount to 6
+    
+    Object oPanelPosiciones is a cWebPanel
+    
+    Set piColumnCount to 7
 
-    WebSetResponsive piColumnCount rmTabletPortrait to 3
+    //WebSetResponsive piColumnCount rmTabletPortrait to 3
 
     Object oList is a cWebList
         Set pbFillHeight to True
-        Set piColumnSpan to 0
+        Set piColumnSpan to 3
         Set pbServerOnRowClick to True
         Set psCSSClass to "MobileList"
         Set piSortColumn to 0 // set this to allow for searching
@@ -54,7 +76,9 @@ Object oSelectJugadorPosicion is a cWebView
     Set psCaption to "Posición"
     Set psCSSClass to "RowCaption"
     Set peAlign to alignLeft
-End_Object
+      End_Object
+      
+    
         
         // sample of a right-aligned info column button
         Object oDetailButton is a cWebColumnButton
@@ -128,17 +152,138 @@ End_Object
         // this makes the zoom view read-only or new or some other customization
         Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
         End_Procedure
+        
+    End_Object
+    
+  Object oGrupoFlechas is a cWebGroup
+    Set piColumnIndex to 3
+    Set piColumnSpan to 1
+    Set piColumnCount to 1
 
-    End_Object    
+    Object oFlechaAnadir is a cWebButton
+        Set psCaption to "→"
+        Set piColumnSpan to 1
+        
+       Procedure OnClick
+    Integer iJugadorID
+    Integer iPosicionID
+    Integer iFilas
+
+    Get piJugadorID to iJugadorID
+    Get Field_Current_Value of oposicion_DD Field posicion.ID to iPosicionID
+
+    Send SQLPrepare of ghoSQLExecutor @SQL"INSERT IGNORE INTO football.jugadorposicion (JugadorID, PosicionID) VALUES (${JugadorID}, ${PosicionID})"
+
+    If (not(Err)) Begin
+        Send SQLSetParameter of ghoSQLExecutor "JugadorID" iJugadorID
+        Send SQLSetParameter of ghoSQLExecutor "PosicionID" iPosicionID
+
+        Send SQLExecute of ghoSQLExecutor
+
+        If (not(Err)) Begin
+            Get piSQLAffectedRows of ghoSQLExecutor to iFilas
+
+            If (iFilas = 1) Begin
+                WebSet psCaption to "Añadida"
+            End
+            Else Begin
+                WebSet psCaption to "Ya asignada"
+            End
+
+            Send RefreshListFromDD of oListAsignadas
+        End
+    End
+End_Procedure
+        
+    End_Object
+
+    Object oFlechaEliminar is a cWebButton
+    Set psCaption to "←"
+    Set piColumnSpan to 1
+
+    Procedure OnClick
+        Integer iJugadorID
+        Integer iPosicionID
+
+        Get piJugadorID to iJugadorID
+        Get Field_Current_Value of ojugadorposicion_DD Field jugadorposicion.PosicionID to iPosicionID
+
+        If (iJugadorID > 0 and iPosicionID > 0) Begin
+            Send SQLPrepare of ghoSQLExecutor @SQL"DELETE FROM football.jugadorposicion WHERE JugadorID = ${JugadorID} AND PosicionID = ${PosicionID}"
+
+            If (not(Err)) Begin
+                Send SQLSetParameter of ghoSQLExecutor "JugadorID" iJugadorID
+                Send SQLSetParameter of ghoSQLExecutor "PosicionID" iPosicionID
+                Send SQLExecute of ghoSQLExecutor
+
+                If (not(Err)) Begin
+                    Send RefreshListFromDD of oListAsignadas
+                End
+            End
+        End
+    End_Procedure
+End_Object
+
+End_Object
+        
+        Object oListAsignadas is a cWebList
+    Set Server to ojugadorposicion_DD
+    Set piColumnIndex to 4
+    Set piColumnSpan to 3
+    Set pbFillHeight to True
+    Set pbShowHeader to False
+    Set psCSSClass to "MobileList"
+
+    Object oPosicionAsignada is a cWebColumn
+        Entry_Item posicion.Nombre
+        Set psCaption to "Posiciones asignadas"
+        Set psCSSClass to "RowCaption"
+    End_Object
+
+End_Object
+   
+    //End_Object
+
+
+        
     
     Object oAnadirPosicion is a cWebButton
     Set psCaption to "Añadir posición"
     Set piColumnSpan to 12
+    
+   
+
+Procedure OnClick
+    Integer iJugadorID
+    Integer iPosicionID
+
+    Get piJugadorID to iJugadorID
+    Get Field_Current_Value of oposicion_DD Field posicion.ID to iPosicionID
+
+    // Limpiar exclusivamente el DDO independiente
+    Send Clear of oJugadorPosicionSave_DD
+
+    // Asignar las claves de la asociación
+    Set Field_Changed_Value of oJugadorPosicionSave_DD Field jugadorposicion.JugadorID to iJugadorID
+    Set Field_Changed_Value of oJugadorPosicionSave_DD Field jugadorposicion.PosicionID to iPosicionID
+
+    // Guardar exclusivamente la asociación
+    Send Request_Save of oJugadorPosicionSave_DD
+
+    // Actualizar las posiciones asignadas
+    Send RefreshListFromDD of oListAsignadas
+End_Procedure
+
+
+    
+    
+    
     End_Object
     
     Object oEliminarPosicion is a cWebButton
     Set psCaption to "Eliminar posición"
     Set piColumnSpan to 12
+    End_Object
     End_Object
     
     
@@ -218,10 +363,14 @@ End_Object
         String sJugadorID
 
             Get NamedValueGet NavigateData.NamedValues "JugadorID" to sJugadorID
+            Set piJugadorID to (Integer(sJugadorID))
             
             Set Field_Current_Value of ojugador_DD Field jugador.ID to (Integer(sJugadorID))
-            Send Find of ojugador_DD EQ (Integer(sJugadorID))
-
+            Send Find of ojugador_DD EQ 1
+            
+            
+            Send RefreshListFromDD of oListAsignadas
+           
         // if this view is being used in multiple contexts, you may need a block of code
         // like this to handle customizations. This would include hiding rows and buttons
         // (WebSet pbRender) and changing the values of various captions.
