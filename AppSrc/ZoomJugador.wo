@@ -9,7 +9,7 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
 Use cWebCombo.pkg
-
+Use Posicion.dd
 Use Liga.dd
 Use Equipo.dd
 Use Jugador.dd
@@ -35,8 +35,13 @@ Object oZoomJugador is a cWebView
         Set DDO_Server To oequipo_DD
     End_Object 
     
-    Object ojugadorposicion_DD is a cDDJugadorPosicion
+   Object oposicion_DD is a cDDPosicion
+End_Object
+
+Object ojugadorposicion_DD is a cDDJugadorPosicion
     Set DDO_Server to ojugador_DD
+    Set DDO_Server to oposicion_DD
+    Set Constrain_File to jugador.File_Number
 End_Object
 
     Set Main_DD To ojugador_DD
@@ -128,6 +133,17 @@ End_Object
     Get NamedValueAdd NavigateData.NamedValues "JugadorID" sJugadorID to NavigateData.NamedValues
 End_Procedure
             
+        End_Object
+        
+                Object oListaPosicionesAsignadas is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 12
+            Set pbShowHeader to True
+
+            Object oColumnaPosicion is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones asignadas"
+            End_Object
         End_Object
         
     End_Object 
