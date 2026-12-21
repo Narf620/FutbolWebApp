@@ -17,6 +17,8 @@ Class cDDEntrenador is a DataDictionary
         Forward Send Construct_Object
         Property Boolean pbDespedir False
         
+        Property String psNacionalidadFiltro ""
+        
         Set Main_File to entrenador.File_Number
         Set Key_Field_State Field entrenador.ID to True
         Set Field_Option Field entrenador.Nombre DD_DISPLAYONLY to True
@@ -36,6 +38,18 @@ Class cDDEntrenador is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+    End_Procedure
+    
+        Procedure OnConstrain
+        String sNacionalidad
+
+        Forward Send OnConstrain
+
+        Get psNacionalidadFiltro to sNacionalidad
+
+        If (sNacionalidad <> "") Begin
+            Constrain entrenador.Nacionalidad eq sNacionalidad
+        End
     End_Procedure
     
        Procedure OnSaveRecord

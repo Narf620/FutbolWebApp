@@ -44,7 +44,7 @@ Object oZoomEntrenador is a cWebView
 
         Object oentrenadorID is a cWebForm
             Entry_Item entrenador.ID
-            Set piColumnSpan to 2
+            Set piColumnSpan to 4
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "ID"
@@ -75,7 +75,7 @@ Object oZoomEntrenador is a cWebView
         End_Object
 
         Object oequipoID is a cWebForm
-            Entry_Item equipo.ID
+            Entry_Item equipo.Nombre
             Set piColumnSpan to 2
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop

@@ -8,10 +8,15 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
+Use cWebPanel.pkg
+Use cWebCombo.pkg
+Use cWebButton.pkg
 
 Use Liga.dd
 Use Equipo.dd
 Use Entrenador.dd
+
+Open CodeMast
 
 Object oSelectEntrenador is a cWebView
     Set psCaption to "Seleccionar Entrenador"
@@ -35,9 +40,117 @@ Object oSelectEntrenador is a cWebView
     Set Main_DD To oentrenador_DD
     Set Server  to oentrenador_DD
     
+      Object oPanelFiltros is a cWebPanel
+    Set piColumnCount to 12
+    WebSetResponsive piColumnCount rmMobile to 4
+    Set peRegion to prTop
+
+    Object oComboLiga is a cWebCombo
+        Set psLabel to "Liga:"
+        Set piColumnSpan to 4
+
+        Procedure OnFill
+            Boolean bEncontrado
+            String sLigaID
+
+            Forward Send OnFill
+
+            Send AddComboItem "0" "Todas las ligas"
+
+            Send Request_Read of oliga_DD FIRST_RECORD liga.File_Number 1
+            Move (Found) to bEncontrado
+
+            While (bEncontrado)
+                Move (String(liga.ID)) to sLigaID
+                Send AddComboItem sLigaID liga.Nombre
+
+                Send Request_Read of oliga_DD GT liga.File_Number 1
+                Move (Found) to bEncontrado
+            Loop
+        End_Procedure
+    End_Object
+    
+    Object oComboEquipo is a cWebCombo
+    Set psLabel to "Equipo:"
+    Set piColumnSpan to 4
+
+    Procedure OnFill
+        Boolean bEncontrado
+        String sEquipoID
+
+        Forward Send OnFill
+
+        Send AddComboItem "0" "Todos los equipos"
+
+        Send Request_Read of oequipo_DD FIRST_RECORD equipo.File_Number 1
+        Move (Found) to bEncontrado
+
+        While (bEncontrado)
+            Move (String(equipo.ID)) to sEquipoID
+            Send AddComboItem sEquipoID equipo.Nombre
+
+            Send Request_Read of oequipo_DD GT equipo.File_Number 1
+            Move (Found) to bEncontrado
+        Loop
+    End_Procedure
+    End_Object
+    
+    Object oComboNacionalidad is a cWebCombo
+    Set psLabel to "Nacionalidad:"
+    Set piColumnSpan to 4
+
+    Procedure OnFill
+        Boolean bEncontrado
+
+        Forward Send OnFill
+
+        Send AddComboItem "" "Todas las nacionalidades"
+
+        Clear CodeMast
+        Move "NACION" to CodeMast.Type
+
+        Find GE CodeMast by Index.1
+        Move (Found) to bEncontrado
+
+        While (bEncontrado and (Trim(CodeMast.Type) = "NACION"))
+            Send AddComboItem CodeMast.Code CodeMast.Description
+
+            Find GT CodeMast by Index.1
+            Move (Found) to bEncontrado
+        Loop
+    End_Procedure
+    End_Object
+    
+    Object oAplicarFiltros is a cWebButton
+    Set psCaption to "Aplicar filtros"
+    Set piColumnSpan to 4
+
+    Procedure OnClick
+        String sLigaID
+        String sEquipoID
+        String sNacionalidad
+
+        WebGet psValue of oComboLiga to sLigaID
+        WebGet psValue of oComboEquipo to sEquipoID
+        WebGet psValue of oComboNacionalidad to sNacionalidad
+
+        Set piLigaFiltro of oliga_DD to (Integer(sLigaID))
+        Set piEquipoFiltro of oequipo_DD to (Integer(sEquipoID))
+        Set psNacionalidadFiltro of oentrenador_DD to sNacionalidad
+
+        Send Rebuild_Constraints of oentrenador_DD
+        Send FindFromTop of oList
+    End_Procedure
+End_Object
+
+End_Object
+    
     Procedure OnLoad
     Send Find of oentrenador_DD FIRST_RECORD 1
-End_Procedure
+    End_Procedure
+    
+    Object oPanelLista is a cWebPanel
+    Set peRegion to prCenter
 
 
     Object oList is a cWebList
@@ -78,6 +191,8 @@ End_Procedure
     Set psCaption to "Equipo"
     Set piWidth to 300
         End_Object 
+        
+        
 
         Object oDetailButton is a cWebColumnButton
             Set psCaption to "btn"
@@ -100,6 +215,8 @@ End_Procedure
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
                 Move False to NavigateData.bReadOnly
             End_Procedure
+            
+            
 
         End_Object 
 
@@ -116,6 +233,8 @@ End_Procedure
 End_Procedure
 
     End_Object 
+    
+    End_Object
 
     Object oActionGroup is a cWebMenuGroup
 
