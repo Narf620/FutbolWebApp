@@ -12,6 +12,7 @@ Class cDDJugador is a DataDictionary
     
     Procedure Construct_Object
         Forward Send Construct_Object
+                Property String psNacionalidadFiltro ""
         Set Main_File to jugador.File_Number
         Set Key_Field_State Field jugador.ID to True
         Set Field_Option Field jugador.Nombre DD_DISPLAYONLY to True
@@ -30,6 +31,18 @@ Class cDDJugador is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+    End_Procedure
+    
+        Procedure OnConstrain
+        String sNacionalidad
+
+        Forward Send OnConstrain
+
+        Get psNacionalidadFiltro to sNacionalidad
+
+        If (sNacionalidad <> "") Begin
+            Constrain jugador.Nacionalidad eq sNacionalidad
+        End
     End_Procedure
 
 End_Class

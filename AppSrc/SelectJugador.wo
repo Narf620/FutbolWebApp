@@ -16,6 +16,8 @@ Use Liga.dd
 Use Equipo.dd
 Use Jugador.dd
 
+Open CodeMast
+
 Object oSelectJugador is a cWebView
     Set psCaption to "Selección de jugadores."
     Set peWebViewStyle to wvsDrilldown
@@ -97,21 +99,52 @@ End_Procedure
 
             End_Procedure
 
+                End_Object
+
+               Object oComboNacionalidad is a cWebCombo
+            Set psLabel to "Nacionalidad:"
+            Set piColumnSpan to 4
+
+            Procedure OnFill
+                Boolean bEncontrado
+
+                Forward Send OnFill
+
+                Send AddComboItem "" "Todas las nacionalidades"
+
+                Clear CodeMast
+                Move "NACION" to CodeMast.Type
+
+                Find GE CodeMast by Index.1
+                Move (Found) to bEncontrado
+
+                While (bEncontrado and (Trim(CodeMast.Type) = "NACION"))
+                    Send AddComboItem CodeMast.Code CodeMast.Description
+
+                    Find GT CodeMast by Index.1
+                    Move (Found) to bEncontrado
+                Loop
+
+            End_Procedure
+
         End_Object
-        
-                Object oAplicarFiltros is a cWebButton
+
+        Object oAplicarFiltros is a cWebButton
             Set psCaption to "Aplicar filtros"
             Set piColumnSpan to 2
 
                        Procedure OnClick
                 String sLigaID
                 String sEquipoID
+                String sNacionalidad
 
                 WebGet psValue of oComboLiga to sLigaID
                 WebGet psValue of oComboEquipo to sEquipoID
+                WebGet psValue of oComboNacionalidad to sNacionalidad
 
                 Set piLigaFiltro of oliga_DD to (Integer(sLigaID))
                 Set piEquipoFiltro of oequipo_DD to (Integer(sEquipoID))
+                Set psNacionalidadFiltro of ojugador_DD to sNacionalidad
 
                 Send Rebuild_Constraints of ojugador_DD
                 Send FindFromTop of oList
