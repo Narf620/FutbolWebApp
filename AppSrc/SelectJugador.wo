@@ -72,16 +72,46 @@ End_Procedure
 
         End_Object
         
+                Object oComboEquipo is a cWebCombo
+            Set psLabel to "Equipo:"
+            Set piColumnSpan to 4
+
+            Procedure OnFill
+                Boolean bEncontrado
+                String sEquipoID
+
+                Forward Send OnFill
+
+                Send AddComboItem "0" "Todos los equipos"
+
+                Send Request_Read of oequipo_DD FIRST_RECORD equipo.File_Number 1
+                Move (Found) to bEncontrado
+
+                While (bEncontrado)
+                    Move (String(equipo.ID)) to sEquipoID
+                    Send AddComboItem sEquipoID equipo.Nombre
+
+                    Send Request_Read of oequipo_DD GT equipo.File_Number 1
+                    Move (Found) to bEncontrado
+                Loop
+
+            End_Procedure
+
+        End_Object
+        
                 Object oAplicarFiltros is a cWebButton
             Set psCaption to "Aplicar filtros"
             Set piColumnSpan to 2
 
-            Procedure OnClick
+                       Procedure OnClick
                 String sLigaID
+                String sEquipoID
 
                 WebGet psValue of oComboLiga to sLigaID
+                WebGet psValue of oComboEquipo to sEquipoID
 
                 Set piLigaFiltro of oliga_DD to (Integer(sLigaID))
+                Set piEquipoFiltro of oequipo_DD to (Integer(sEquipoID))
 
                 Send Rebuild_Constraints of ojugador_DD
                 Send FindFromTop of oList

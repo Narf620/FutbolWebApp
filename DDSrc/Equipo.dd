@@ -9,6 +9,7 @@ Class cDDEquipo is a DataDictionary
     
     Procedure Construct_Object
         Forward Send Construct_Object
+                Property Integer piEquipoFiltro 0
         Set Main_File to equipo.File_Number
         Set Key_Field_State Field equipo.ID to True
         Set Field_Option Field equipo.Nombre DD_DISPLAYONLY to True
@@ -25,6 +26,18 @@ Class cDDEquipo is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        End_Procedure
+
+    Procedure OnConstrain
+        Integer iEquipoID
+
+        Forward Send OnConstrain
+
+        Get piEquipoFiltro to iEquipoID
+
+        If (iEquipoID > 0) Begin
+            Constrain equipo.ID eq iEquipoID
+        End
     End_Procedure
 
 End_Class
