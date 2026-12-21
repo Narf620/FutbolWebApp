@@ -8,6 +8,9 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
+Use cWebCombo.pkg
+Use cWebPanel.pkg
+Use cWebButton.pkg
 
 Use Liga.dd
 Use Equipo.dd
@@ -39,6 +42,55 @@ Object oSelectJugador is a cWebView
     Send Find of ojugador_DD FIRST_RECORD 1
 End_Procedure
 
+      Object oPanelFiltros is a cWebPanel
+                Set peRegion to prTop
+
+        Object oComboLiga is a cWebCombo
+            Set psLabel to "Liga:"
+            Set piColumnSpan to 4
+
+                        Procedure OnFill
+                Boolean bEncontrado
+                String sLigaID
+
+                Forward Send OnFill
+
+                Send AddComboItem "0" "Todas las ligas"
+
+                Send Request_Read of oliga_DD FIRST_RECORD liga.File_Number 1
+                Move (Found) to bEncontrado
+
+                While (bEncontrado)
+                    Move (String(liga.ID)) to sLigaID
+                    Send AddComboItem sLigaID liga.Nombre
+
+                    Send Request_Read of oliga_DD GT liga.File_Number 1
+                    Move (Found) to bEncontrado
+                Loop
+
+            End_Procedure
+
+        End_Object
+        
+                Object oAplicarFiltros is a cWebButton
+            Set psCaption to "Aplicar filtros"
+            Set piColumnSpan to 2
+
+            Procedure OnClick
+                String sLigaID
+
+                WebGet psValue of oComboLiga to sLigaID
+
+                Set piLigaFiltro of oliga_DD to (Integer(sLigaID))
+
+                Send Rebuild_Constraints of ojugador_DD
+                Send FindFromTop of oList
+            End_Procedure
+        End_Object
+
+      End_Object
+      
+          Object oPanelLista is a cWebPanel
 
     Object oList is a cWebList
         Set piColumnSpan to 0
@@ -115,6 +167,8 @@ End_Procedure
         End_Procedure
 
     End_Object 
+    
+          End_Object
 
     Object oActionGroup is a cWebMenuGroup
 

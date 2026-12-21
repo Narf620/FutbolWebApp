@@ -4,9 +4,12 @@ Open liga
 Open equipo
 
 Class cDDLiga is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
+
+        Property Integer piLigaFiltro 0
+
         Set Main_File to liga.File_Number
         Set Key_Field_State Field liga.ID to True
         Set Field_Option Field liga.Nombre DD_DISPLAYONLY to True
@@ -18,7 +21,18 @@ Class cDDLiga is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+    End_Procedure
 
+    Procedure OnConstrain
+        Integer iLigaID
+
+        Forward Send OnConstrain
+
+        Get piLigaFiltro to iLigaID
+
+        If (iLigaID > 0) Begin
+            Constrain liga.ID eq iLigaID
+        End
     End_Procedure
 
 End_Class
