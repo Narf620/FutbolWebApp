@@ -1,0 +1,102 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+
+    Set psCaption to "Subir archivos"
+    Set peViewType to vtUndefined
+    
+    Object oGrupoBlanco is a cWebGroup
+        Set psCaption to "Carpeta Blanco"
+    End_Object
+
+    Object oGrupoNegro is a cWebGroup
+        Set psCaption to "Carpeta Negro"
+    End_Object
+
+    Procedure End_Construct_Object
+        String sRutaProyecto
+
+        Forward Send End_Construct_Object
+
+        Get psHome of (phoWorkspace(ghoApplication)) to sRutaProyecto
+
+        Send RegisterUploadFolder of ghoWebResourceManager (sRutaProyecto + "\Blanco")
+        Send RegisterUploadFolder of ghoWebResourceManager (sRutaProyecto + "\Negro")
+        Send RegisterDropTarget of oDragDropHelper oGrupoBlanco C_WebDropOnControl
+        Send RegisterDropTarget of oDragDropHelper oGrupoNegro C_WebDropOnControl
+    End_Procedure
+    
+        Object oGrupoBoton is a cWebGroup
+        Set psCaption to "Carga de documentos"
+        
+               Object oSubirPDF is a cWebFileUploadButton
+    Set psCaption to "Seleccionar PDF"
+
+    Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+        String sRutaProyecto
+        String sExtension
+        String sDestino
+        Integer iLongitud
+
+        Move (Uppercase(sFileName)) to sExtension
+        Move (Length(sExtension)) to iLongitud
+
+        If (iLongitud < 4) Function_Return ""
+
+        Move (Right(sExtension, 4)) to sExtension
+
+        If (sExtension <> ".PDF") Function_Return ""
+        If (iBytes > 1048576) Function_Return ""
+
+        Get psHome of (phoWorkspace(ghoApplication)) to sRutaProyecto
+        Move (sRutaProyecto + "\Blanco\" + sFileName) to sDestino
+
+        Function_Return sDestino
+    End_Function
+
+End_Object
+        
+    End_Object
+
+    
+    
+            Object oDragDropHelper is a cWebDragDropFileHelper
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sRutaProyecto
+            String sExtension
+            String sDestino
+            Integer iLongitud
+
+            Move (Uppercase(sFileName)) to sExtension
+            Move (Length(sExtension)) to iLongitud
+
+            If (iLongitud < 4) Function_Return ""
+
+            Move (Right(sExtension, 4)) to sExtension
+
+            If (sExtension <> ".PDF") Function_Return ""
+            If (iBytes > 1048576) Function_Return ""
+
+            Get psHome of (phoWorkspace(ghoApplication)) to sRutaProyecto
+
+            If (hoDropTarget = oGrupoBlanco) Begin
+                Move (sRutaProyecto + "\Blanco\" + sFileName) to sDestino
+            End
+            Else If (hoDropTarget = oGrupoNegro) Begin
+                Move (sRutaProyecto + "\Negro\" + sFileName) to sDestino
+            End
+            Else Begin
+                Function_Return ""
+            End
+
+            Function_Return sDestino
+        End_Function
+
+    End_Object
+
+End_Object
